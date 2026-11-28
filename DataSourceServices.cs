@@ -47,7 +47,13 @@ namespace Saraff.Twain.DS {
     /// <seealso cref="Saraff.Twain.DS.IDataSource" />
     [SupportedDataCodes(TwDAT.Identity, TwDAT.Status, TwDAT.EntryPoint)]
     public sealed class DataSourceServices : IDataSource {
-        private static DataSourceServices _current;
+        private static readonly Lazy<DataSourceServices> _instance = new Lazy<DataSourceServices>(() => new DataSourceServices());
+        private static readonly HashSet<string> _dependencyAssemblies = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+            "Saraff.IoC",
+            "Microsoft.Bcl.AsyncInterfaces",
+            "System.Reflection.DispatchProxy"
+        };
+        private static string _cachedLocation;
         private readonly Dictionary<string, Type> _handlerType = new Dictionary<string, Type>();
         private readonly Dictionary<uint, _DsmEntry> _dsmEntries = new Dictionary<uint, _DsmEntry>();
         private readonly Dictionary<uint, HandlerIdentity> _handlers = new Dictionary<uint, HandlerIdentity>();
@@ -58,8 +64,8 @@ namespace Saraff.Twain.DS {
         /// Prevents a default instance of the <see cref="DataSourceServices"/> class from being created.
         /// </summary>
         private DataSourceServices() {
-            var _container = new Saraff.IoC.ServiceContainer();
-            _container.Bind<Saraff.IoC.IConfiguration, IoC._Configuration>();
+            this.MaxConnectionCount=1;
+            var _container = new Saraff.IoC.ServiceContainer(new IoC._Configuration());
             _container.Bind<IoC.IContainerFactory>(_container.CreateInstance<IoC._ContainerFactory>(i => i("container", _container)));
 
             this._dsmServiceProvider = _container;
@@ -126,17 +132,17 @@ namespace Saraff.Twain.DS {
         /// <value>
         /// The current instance of IDataSource.
         /// </value>
-        public static IDataSource Current => DataSourceServices._current ?? (DataSourceServices._current = new DataSourceServices());
+        public static IDataSource Current => DataSourceServices._instance.Value;
 
         /// <summary>
         /// Get current instance of DSM entry points.
         /// </summary>
-        private static Dictionary<uint, _DsmEntry> DsmEntries => DataSourceServices._current._dsmEntries;
+        private static Dictionary<uint, _DsmEntry> DsmEntries => DataSourceServices._instance.Value._dsmEntries;
 
         /// <summary>
         /// Get instance of current handler.
         /// </summary>
-        private static Dictionary<uint, HandlerIdentity> Handlers => DataSourceServices._current._handlers;
+        private static Dictionary<uint, HandlerIdentity> Handlers => DataSourceServices._instance.Value._handlers;
 
         /// <summary>
         /// Get a type of handler.
@@ -146,6 +152,9 @@ namespace Saraff.Twain.DS {
                 var _location = this._GetLocation();
                 if(!this._handlerType.ContainsKey(_location)) {
                     foreach(var _file in Directory.GetFiles(_location, "*.dll")) {
+                        if(DataSourceServices._dependencyAssemblies.Contains(Path.GetFileNameWithoutExtension(_file))) {
+                            continue;
+                        }
                         try {
                             var _ds = Attribute.GetCustomAttribute(Assembly.LoadFrom(_file), typeof(DataSourceAttribute), false) as DataSourceAttribute;
                             if(_ds != null && _ds.Type != null && _ds.Type.GetInterface(typeof(IDataSource).FullName) != null) {
@@ -209,13 +218,23 @@ namespace Saraff.Twain.DS {
         /// </summary>
         /// <returns>Path to a data source directory.</returns>
         private string _GetLocation() {
+            if(DataSourceServices._cachedLocation!=null) {
+                return DataSourceServices._cachedLocation;
+            }
             foreach(var _frame in new StackTrace().GetFrames()) {
-                var _method = _frame.GetMethod();
-                for(var _location = _method.Module.FullyQualifiedName; Path.GetExtension(_location).ToLower() == ".ds" && _method.Name == "DS_Entry";) {
-                    return Path.GetDirectoryName(_location);
+                var _method=_frame.GetMethod();
+                if(_method==null) {
+                    continue;
+                }
+                try {
+                    var _location=_method.Module.FullyQualifiedName;
+                    if(_location!=null&&string.Equals(Path.GetExtension(_location), ".ds", StringComparison.OrdinalIgnoreCase)&&_method.Name=="DS_Entry") {
+                        return DataSourceServices._cachedLocation=Path.GetDirectoryName(_location);
+                    }
+                } catch {
                 }
             }
-            return Path.GetDirectoryName(this.GetType().Assembly.Location);
+            return DataSourceServices._cachedLocation=Path.GetDirectoryName(typeof(DataSourceServices).Assembly.Location);
         }
 
         /// <summary>

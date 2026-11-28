@@ -396,7 +396,7 @@ namespace Saraff.Twain.DS {
                 foreach(ImageLayoutAttribute _attr in this.GetType().GetCustomAttributes(typeof(ImageLayoutAttribute), false)) {
                     return _attr.Frame;
                 }
-                throw new InvalidOperationException("Не указан ImageLayoutAttribute.");
+                throw new InvalidOperationException(Properties.Strings.ImageLayoutAttributeNotSet);
             }
         }
 

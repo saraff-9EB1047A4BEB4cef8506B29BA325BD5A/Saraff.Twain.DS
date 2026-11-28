@@ -42,7 +42,7 @@ namespace Saraff.Twain.DS.Capabilities {
                 foreach(DevicePropertiesAttribute _attr in this.DS.GetType().GetCustomAttributes(typeof(DevicePropertiesAttribute), false)) {
                     return _attr;
                 }
-                throw new InvalidOperationException("Не указан DevicePropertiesAttribute.");
+                throw new InvalidOperationException(Properties.Strings.DevicePropertiesAttributeNotSet);
             }
         }
     }

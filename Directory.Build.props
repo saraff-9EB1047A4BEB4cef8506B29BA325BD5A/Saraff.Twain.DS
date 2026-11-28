@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- Keep the net8 SDK project's intermediate files separate from the legacy net48 project in the same folder. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)'=='Saraff.Twain.DSX'">
+    <BaseIntermediateOutputPath>obj\net8\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+</Project>

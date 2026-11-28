@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+*.nupkg
+*.snupkg
+packages/
+packages.old/
+nuget-packages/

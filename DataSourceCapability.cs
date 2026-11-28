@@ -60,14 +60,14 @@ namespace Saraff.Twain.DS {
             if(this.CapabilityInfo.GetCurrent==TwOn.One||this.CapabilityInfo.GetCurrent==TwOn.Array) {
                 return this._ToTwCapability(this.GetValueCore(this.CurrentIndex), this.CapabilityInfo.GetCurrent);
             }
-            throw new InvalidOperationException("Недопустимый тип контейнера.");
+            throw new InvalidOperationException(Properties.Strings.InvalidContainerType);
         }
 
         internal TwCapability GetDefault() {
             if(this.CapabilityInfo.GetDefault==TwOn.One||this.CapabilityInfo.GetDefault==TwOn.Array) {
                 return this._ToTwCapability(this.GetValueCore(this.DefaultIndex), this.CapabilityInfo.GetDefault);
             }
-            throw new InvalidOperationException("Недопустимый тип контейнера.");
+            throw new InvalidOperationException(Properties.Strings.InvalidContainerType);
         }
 
         internal void Set(TwCapability cap) {
@@ -142,7 +142,7 @@ namespace Saraff.Twain.DS {
                     if(_attrs.Length>0) {
                         this._info=_attrs[0] as DataSourceCapabilityAttribute;
                     } else {
-                        throw new InvalidOperationException(string.Format("Тип \"{0}\" не отмечен атрибутом \"{1}\".", this.GetType().FullName, typeof(DataSourceCapabilityAttribute).FullName));
+                        throw new InvalidOperationException(string.Format(Properties.Strings.TypeNotMarkedWithAttribute, this.GetType().FullName, typeof(DataSourceCapabilityAttribute).FullName));
                     }
                 }
                 return this._info;

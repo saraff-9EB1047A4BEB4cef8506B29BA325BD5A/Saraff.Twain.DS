@@ -1,7 +1,17 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup Label="Globals">
+    <SccProjectName>Svn</SccProjectName>
+    <SccProvider>SubversionScc</SccProvider>
+    <SccAuxPath>Svn</SccAuxPath>
+    <SccLocalPath>Svn</SccLocalPath>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+  
   <PropertyGroup>
-    <TargetFramework>net5.0-windows</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>disable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <SignAssembly>True</SignAssembly>
@@ -16,10 +26,13 @@
     <Description>Allows you design drivers (a Data Source) of flatbed scanner, web and digital camera and any other TWAIN device from .NET environment. You can use this library in your programs written in any programming languages compatible with .NET technology.</Description>
     <Company>SARAFF SOFTWARE</Company>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <AssemblyVersion>1.0.5.0</AssemblyVersion>
-    <FileVersion>1.0.5.0</FileVersion>
-    <Version>1.0.5.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,7 +40,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Saraff.IoC" Version="1.0.15.745" />
+    <PackageReference Include="Saraff.IoC" Version="2.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +48,12 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="bin\**;obj\**;tests\**;Saraff.Twain.DS_x64\**;Saraff.Twain.DS_x86\**;Saraff.Twain.DSX_x64\**;Saraff.Twain.DSX_x86\**" />
+    <None Remove="bin\**;obj\**;tests\**;Saraff.Twain.DS_x64\**;Saraff.Twain.DS_x86\**;Saraff.Twain.DSX_x64\**;Saraff.Twain.DSX_x86\**" />
+    <EmbeddedResource Remove="bin\**;obj\**;tests\**;Saraff.Twain.DS_x64\**;Saraff.Twain.DS_x86\**;Saraff.Twain.DSX_x64\**;Saraff.Twain.DSX_x86\**" />
   </ItemGroup>
 
 </Project>

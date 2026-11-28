@@ -31,12 +31,18 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Reflection;
 using System.Text;
 using _IoC = Saraff.IoC;
 
 namespace Saraff.Twain.DS.IoC {
 
-    internal sealed class _Configuration : Component, _IoC.IConfiguration {
+    internal sealed class _Configuration :
+        Component,
+        _IoC.IConfiguration,
+        _IoC.IContainerBindingConfiguration,
+        _IoC.IContainerInjectionConfiguration,
+        _IoC.IContainerInterceptionConfiguration {
 
         public Type BindServiceAttributeType => typeof(BindServiceAttribute);
 
@@ -54,13 +60,21 @@ namespace Saraff.Twain.DS.IoC {
 
         public Type ListenerType => typeof(IListener);
 
-        public _IoC.InvokingCallback InvokingCallback => (listener, method, instance, parameters) => (listener as IListener)?.OnInvoking(method, instance, parameters);
+        public _IoC.InvokingCallback InvokingCallback => (listener, method, instance, parameters) => this._ToResult((listener as IListener)?.OnInvoking(method, instance, parameters));
 
-        public _IoC.InvokedCallback InvokedCallback => (listener, method, instance, result) => (listener as IListener)?.OnInvoked(method, instance, result);
+        public _IoC.InvokedCallback InvokedCallback => (listener, method, instance, result) => this._ToResult((listener as IListener)?.OnInvoked(method, instance, result));
 
-        public _IoC.CatchCallback CatchCallback => (listener, method, instance, ex) => (listener as IListener)?.OnCatch(method, instance, ex);
+        public _IoC.CatchCallback CatchCallback => (listener, method, instance, ex) => this._ToCatchResult(listener as IListener, method, instance, ex);
 
         public Type LazyCallbackType => typeof(Lazy<>);
+
+        private _IoC.InvocationResult _ToResult(object result) {
+            return result == null ? _IoC.InvocationResult.NotHandled : _IoC.InvocationResult.FromResult(result);
+        }
+
+        private _IoC.InvocationResult _ToCatchResult(IListener listener, MethodBase method, object instance, Exception ex) {
+            return listener == null ? _IoC.InvocationResult.NotHandled : _IoC.InvocationResult.FromResult(listener.OnCatch(method, instance, ex));
+        }
     }
 
     public delegate T Lazy<T>() where T : class;

@@ -93,7 +93,7 @@ namespace Saraff.Twain.DS {
                             return this._twainDirectory=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), this.Is64Bit?DataSourceInstaller._x64:DataSourceInstaller._x86, _attr.Type.GUID.ToString().ToUpper());
                         }
                     }
-                    throw new InvalidOperationException("Не найден файл сборки, содержащий источник данных.");
+                    throw new InvalidOperationException(Properties.Strings.HandlerAssemblyNotFound);
                 }
                 return this._twainDirectory;
             }

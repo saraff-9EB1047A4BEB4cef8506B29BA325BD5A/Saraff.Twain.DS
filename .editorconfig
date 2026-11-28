@@ -1,0 +1,18 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+[*.{xml,config,csproj,vcxproj,filters,nuspec,props,targets,editorconfig}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

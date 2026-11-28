@@ -335,9 +335,9 @@ namespace Saraff.Twain.DS {
                     throw new DataSourceException(TwRC.Failure, TwCC.CapBadOperation);
                 case TwMSG.ResetAll:
                     foreach(TwCap _item in this.SupportedCapabilities) {
-                        for(var _hcap=this[_item]; (_hcap.SupportedOperations&TwQC.Reset)!=0; ) {
+                        var _hcap=this[_item];
+                        if(_hcap!=null&&(_hcap.SupportedOperations&TwQC.Reset)!=0) {
                             _hcap.Reset();
-                            break;
                         }
                     }
                     return TwRC.Success;
@@ -762,7 +762,7 @@ namespace Saraff.Twain.DS {
                         foreach(CapabilityAttribute _attr in _type.GetCustomAttributes(typeof(CapabilityAttribute), false)) {
                             var _cap = this.Factory.CreateInstance(_attr.Type) as DataSourceCapability;
                             if(_cap==null) {
-                                throw new InvalidOperationException(string.Format("Тип \"{0}\" должен быть производным от \"{1}\".", _attr.Type.FullName, typeof(DataSourceCapability)));
+                                throw new InvalidOperationException(string.Format(Properties.Strings.CapabilityTypeMustDerive, _attr.Type.FullName, typeof(DataSourceCapability)));
                             }
                             if(!this._capabilities.ContainsKey(_cap.CapabilityInfo.Capability)) {
                                 _cap.CapabilityChanged+=(sender, e) => this.OnCapabilityChanged(e);

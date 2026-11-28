@@ -14,5 +14,10 @@
     <copyright>Copyright SARAFF 2016</copyright>
     <tags>TWAIN DS DataSource C# .NET FREE Open Source OSS x64</tags>
     <repository type="git" url="https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.git" branch="master" commit="c01a2091744a21b3948c7d08242c3922ca679d10" />
+    <dependencies>
+      <group targetFramework="net48">
+        <dependency id="Saraff.IoC" version="2.0.0" />
+      </group>
+    </dependencies>
   </metadata>
 </package>
