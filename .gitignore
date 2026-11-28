@@ -9,3 +9,4 @@ TestResults/
 packages/
 packages.old/
 nuget-packages/
+publish-out/

@@ -49,6 +49,10 @@ jobs:
       - name: Build (net48, net8, native .ds x64/x86)
         run: msbuild Saraff.Twain.DS.sln /t:Rebuild "/p:Configuration=Release" "/p:Platform=Any CPU" /v:minimal /nologo
 
+      - name: Verify versions
+        shell: pwsh
+        run: ./eng/verify-versions.ps1
+
       - name: Pack net48
         run: nuget pack Saraff.Twain.DS.csproj -Prop Configuration=Release -OutputDirectory nuget-packages -Symbols -SymbolPackageFormat snupkg
 

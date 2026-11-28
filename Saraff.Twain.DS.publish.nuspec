@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<package>
+  <metadata>
+    <id>Saraff.Twain.DS</id>
+    <version>$version$</version>
+    <title>Saraff.Twain.DS</title>
+    <authors>SARAFF SOFTWARE</authors>
+    <owners>SARAFF SOFTWARE</owners>
+    <license type="expression">LGPL-3.0-or-later</license>
+    <projectUrl>https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS</projectUrl>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <description>Allows you design drivers (a Data Source) of flatbed scanner, web and digital camera and any other TWAIN device from .NET environment. You can use this library in your programs written in any programming languages compatible with .NET technology.</description>
+    <releaseNotes />
+    <copyright>Copyright SARAFF 2016</copyright>
+    <tags>TWAIN DS DataSource C# .NET FREE Open Source OSS x64</tags>
+    <readme>README.md</readme>
+    <repository type="git" url="https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.git" branch="master" />
+    <dependencies>
+      <group targetFramework="net48">
+        <dependency id="Saraff.IoC" version="2.0.0" />
+      </group>
+      <group targetFramework="net8.0-windows7.0">
+        <dependency id="Saraff.IoC" version="2.0.0" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="README.md" target="" />
+    <file src="bin\Release\Saraff.Twain.DS.dll" target="lib\net48" />
+    <file src="bin\Release\Saraff.Twain.DS.XML" target="lib\net48" />
+    <file src="bin\Release\ru\Saraff.Twain.DS.resources.dll" target="lib\net48\ru" />
+    <file src="bin\Release\net8.0-windows\Saraff.Twain.DS.dll" target="lib\net8.0-windows7.0" />
+    <file src="bin\Release\net8.0-windows\ru\Saraff.Twain.DS.resources.dll" target="lib\net8.0-windows7.0\ru" />
+  </files>
+</package>

@@ -1,0 +1,87 @@
+name: Publish
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-2022
+    environment: nuget
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup MSBuild (Visual Studio 2022)
+        uses: microsoft/setup-msbuild@v2
+        with:
+          vs-version: '[17.0,18.0)'
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Ensure NuGet
+        shell: pwsh
+        run: |
+          if (-not (Get-Command nuget -ErrorAction SilentlyContinue)) {
+            $dir = Join-Path $env:RUNNER_TEMP "nuget"
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            Invoke-WebRequest -Uri "https://dist.nuget.org/win-x86-commandline/latest/nuget.exe" -OutFile (Join-Path $dir "nuget.exe")
+            $dir | Out-File -FilePath $env:GITHUB_PATH -Append
+          }
+
+      - name: Restore
+        run: msbuild Saraff.Twain.DS.sln /t:Restore "/p:Configuration=Release" "/p:Platform=Any CPU" /v:minimal /nologo
+
+      - name: Build
+        run: msbuild Saraff.Twain.DS.sln /t:Rebuild "/p:Configuration=Release" "/p:Platform=Any CPU" /v:minimal /nologo
+
+      - name: Derive and verify version
+        id: version
+        shell: pwsh
+        run: |
+          $version = & "./eng/verify-versions.ps1"
+          if (-not $version) { throw "Package version was not determined" }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Verify tag matches version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}" -replace '^v',''
+          $version = "${{ steps.version.outputs.version }}"
+          if ($tag -ne $version) { throw "Tag '$tag' does not match package/assembly version '$version'" }
+
+      - name: Pack (net48 + net8)
+        run: nuget pack Saraff.Twain.DS.publish.nuspec -Version ${{ steps.version.outputs.version }} -OutputDirectory publish-out
+
+      - name: NuGet login (OIDC -> temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push to nuget.org
+        run: dotnet nuget push "publish-out/Saraff.Twain.DS.${{ steps.version.outputs.version }}.nupkg" --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-package
+          path: publish-out/*.nupkg
+          if-no-files-found: error
