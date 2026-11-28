@@ -4,9 +4,14 @@ on:
   push:
     tags: [ 'v*' ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing tag to create/update the GitHub Release for (e.g. v1.1.0). Leave empty to only build/publish.'
+        required: false
+        type: string
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
@@ -60,10 +65,11 @@ jobs:
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Verify tag matches version
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}" -replace '^v',''
+          $tag = if ("${{ inputs.release_tag }}" -ne "") { "${{ inputs.release_tag }}" } else { "${{ github.ref_name }}" }
+          $tag = $tag -replace '^v',''
           $version = "${{ steps.version.outputs.version }}"
           if ($tag -ne $version) { throw "Tag '$tag' does not match package/assembly version '$version'" }
 
@@ -85,3 +91,44 @@ jobs:
           name: publish-package
           path: publish-out/*.nupkg
           if-no-files-found: error
+
+      - name: Prepare release assets
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $out = "release-assets"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+          function New-DsZip([string]$src, [string]$name, [string]$cultureFrom = "") {
+            if (-not (Test-Path $src)) { throw "Missing native output: $src" }
+            $tmp = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+            New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+            Get-ChildItem $src -File | Where-Object { $_.Extension -in '.ds', '.dll', '.config', '.json', '.xml', '.pdb' } | Copy-Item -Destination $tmp
+            $ru = Join-Path $src "ru"
+            if ((-not (Test-Path $ru)) -and $cultureFrom -ne "" -and (Test-Path $cultureFrom)) { $ru = $cultureFrom }
+            if (Test-Path $ru) { Copy-Item $ru (Join-Path $tmp "ru") -Recurse }
+            Compress-Archive -Path (Join-Path $tmp "*") -DestinationPath (Join-Path $out $name) -Force
+            Remove-Item $tmp -Recurse -Force
+          }
+
+          New-DsZip "Saraff.Twain.DS_x64\bin\x64\Release" "Saraff.Twain.DS-$version-net48-x64.zip"
+          New-DsZip "Saraff.Twain.DS_x86\bin\Win32\Release" "Saraff.Twain.DS-$version-net48-x86.zip"
+          New-DsZip "Saraff.Twain.DSX_x64\bin\x64\Release" "Saraff.Twain.DS-$version-net8-x64.zip" "bin\Release\net8.0-windows\ru"
+          New-DsZip "Saraff.Twain.DSX_x86\bin\Win32\Release" "Saraff.Twain.DS-$version-net8-x86.zip" "bin\Release\net8.0-windows\ru"
+
+          Get-ChildItem $out | Select-Object Name, Length
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: ${{ inputs.release_tag || github.ref_name }}
+          generate_release_notes: true
+          prerelease: ${{ contains(inputs.release_tag || github.ref_name, '-') }}
+          files: |
+            publish-out/*.nupkg
+            release-assets/*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
