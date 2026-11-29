@@ -66,7 +66,7 @@ namespace Saraff.Twain.DS {
     [Capability(typeof(Capabilities.XferMechDataSourceCapability))]
     [Capability(typeof(Capabilities.IndicatorsDataSourceCapability))]
     [Capability(typeof(Capabilities.IndicatorsModeDataSourceCapability))]
-    [SupportedDataCodes(TwDAT.ImageLayout, TwDAT.ImageInfo, TwDAT.ImageNativeXfer, TwDAT.ImageMemXfer, TwDAT.ImageFileXfer)]
+    [SupportedDataCodes(TwDAT.ImageLayout, TwDAT.ImageInfo, TwDAT.ImageNativeXfer, TwDAT.ImageMemXfer, TwDAT.ImageMemFileXfer, TwDAT.ImageFileXfer)]
     public abstract class ImageDataSource:DataSource {
 
         /// <summary>
