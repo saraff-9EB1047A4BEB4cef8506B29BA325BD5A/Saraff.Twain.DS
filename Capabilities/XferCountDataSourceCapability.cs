@@ -40,7 +40,7 @@ namespace Saraff.Twain.DS.Capabilities {
         private short[] _value=new short[2];
 
         public XferCountDataSourceCapability() {
-            this.Current=this.Default=-1;
+            this.Current=this.Default=1;
             this.DefaultIndexCore=0;
             this.CurrentIndexCore=1;
         }
@@ -84,15 +84,10 @@ namespace Saraff.Twain.DS.Capabilities {
 
         protected override void SetCore(object value) {
             var _val=(short)value;
-            if(_val>=-1) {
-                if(_val==0) {
-                    this.Current=-1;
-                    throw new DataSourceException(TwRC.CheckStatus, TwCC.BadValue);
-                }
-                this.Current=_val;
-            } else {
+            if(_val==0||_val<-1) {
                 throw new DataSourceException(TwRC.Failure, TwCC.BadValue);
             }
+            this.Current=_val;
         }
 
         protected override void SetCore(object minValue, object maxValue, object step, object defaultValue, object currentValue) {
@@ -127,7 +122,11 @@ namespace Saraff.Twain.DS.Capabilities {
             }
             set {
                 if(value is short) {
-                    this.Current=(short)value;
+                    var _val=(short)value;
+                    if(_val==0||_val<-1) {
+                        throw new DataSourceException(TwRC.Failure, TwCC.BadValue);
+                    }
+                    this.Current=_val;
                     return;
                 }
                 throw new InvalidOperationException();

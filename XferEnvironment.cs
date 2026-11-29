@@ -142,7 +142,25 @@ namespace Saraff.Twain.DS {
         /// <summary>
         /// Get the number of transfers the Source is ready to supply to the application, upon demand.
         /// </summary>
+        /// <remarks>
+        /// When <see cref="PendingXfersIndeterminate"/> is <c>true</c> this value must be <c>0</c>
+        /// and is ignored: the number of pending transfers is treated as -1 (indeterminate).
+        /// </remarks>
         public ushort PendingXfers {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// Get or set a value indicating whether the number of pending transfers is indeterminate
+        /// (ICAP_XFERCOUNT was set to -1).
+        /// </summary>
+        /// <remarks>
+        /// When this value is <c>true</c> the <see cref="PendingXfers"/> value is ignored and the
+        /// Source reports an indeterminate pending transfer count. Call
+        /// <see cref="DataSource.EndOfXfers"/> to finish the series of transfers.
+        /// </remarks>
+        public bool PendingXfersIndeterminate {
             get;
             set;
         }

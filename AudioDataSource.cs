@@ -41,6 +41,11 @@ namespace Saraff.Twain.DS {
     /// Source software and do not need to be shipped by applications.
     /// </summary>
     /// <seealso cref="Saraff.Twain.DS.DataSource" />
+    /// <remarks>
+    /// When ICAP_XFERCOUNT is set to -1 the number of audio snippets is indeterminate. In this case the
+    /// Source stays in State 6 and DAT_PENDINGXFERS reports an indeterminate count until the series is
+    /// finished by calling <see cref="DataSource.EndOfXfers"/>.
+    /// </remarks>
     [SupportedGroups(TwDG.Audio|TwDG.DS2)]
     public abstract class AudioDataSource:DataSource {
 

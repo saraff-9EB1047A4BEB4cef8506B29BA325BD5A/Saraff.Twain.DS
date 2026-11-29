@@ -451,10 +451,12 @@ namespace Saraff.Twain.DS {
                         if((this.State&DataSourceState.Ready)==0) {
                             throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
                         }
-                        if(this.XferEnvironment.PendingXfers==0) {
+                        if(!this.XferEnvironment.PendingXfersIndeterminate&&this.XferEnvironment.PendingXfers==0) {
                             throw new DataSourceException(TwRC.Failure, TwCC.OperationError);
                         }
-                        this.XferEnvironment.PendingXfers--;
+                        if(!this.XferEnvironment.PendingXfersIndeterminate&&this.XferEnvironment.PendingXfers>0) {
+                            this.XferEnvironment.PendingXfers--;
+                        }
                         this.OnEndXfer();
                         break;
                     case TwMSG.Get:
@@ -463,13 +465,14 @@ namespace Saraff.Twain.DS {
                         if((this.State&DataSourceState.Ready)==0||(this.State&DataSourceState.Transferring)!=0) {
                             throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
                         }
+                        this.XferEnvironment.PendingXfersIndeterminate=false;
                         this.XferEnvironment.PendingXfers=0;
                         this.OnResetXfer();
                         break;
                     default:
                         throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
                 }
-                var _pendingXfers=new TwPendingXfers {Count=this.XferEnvironment.PendingXfers};
+                var _pendingXfers=new TwPendingXfers {Count=this.XferEnvironment.PendingXfersIndeterminate?(ushort)0xFFFF:this.XferEnvironment.PendingXfers};
                 for(var _cap=this[TwCap.JobControl]; _cap!=null; ) {
                     _pendingXfers.EOJ=(uint)(TwJC)_cap.Value;
                     break;
@@ -477,11 +480,12 @@ namespace Saraff.Twain.DS {
                 Marshal.StructureToPtr(_pendingXfers, data, true);
                 return TwRC.Success;
             } finally {
-                if(this.XferEnvironment.PendingXfers>=0) {
+                if(this.XferEnvironment.PendingXfersIndeterminate) {
                     this.State&=~DataSourceState.Transferring;
-                }
-                if(this.XferEnvironment.PendingXfers==0) {
-                    this.State&=~DataSourceState.Ready;
+                } else if(this.XferEnvironment.PendingXfers>0) {
+                    this.State&=~DataSourceState.Transferring;
+                } else {
+                    this.State&=~(DataSourceState.Transferring|DataSourceState.Ready);
                     this.XferEnvironment.ImageInfo=null;
                 }
             }
@@ -612,16 +616,39 @@ namespace Saraff.Twain.DS {
         }
 
         /// <summary>
+        /// Finishes a series of transfers whose count is indeterminate (ICAP_XFERCOUNT was set to -1).
+        /// </summary>
+        /// <remarks>
+        /// Must be called by a derived Source when it has no more data to supply in the indeterminate
+        /// series. Until then the Source stays in State 6 and DAT_PENDINGXFERS reports an indeterminate
+        /// count.
+        /// </remarks>
+        protected void EndOfXfers() {
+            this.XferEnvironment.PendingXfersIndeterminate=false;
+            this.XferEnvironment.PendingXfers=0;
+            this.State&=~(DataSourceState.Ready|DataSourceState.Transferring);
+            this.XferEnvironment.ImageInfo=null;
+        }
+
+        /// <summary>
         /// Invoked to indicate that the Source has data that is ready to be transferred.
         /// </summary>
         /// <exception cref="DataSourceException"></exception>
         protected virtual void OnXferReady() {
-            if(this.XferEnvironment.PendingXfers==0) {
-                this.XferEnvironment.PendingXfers=(ushort)Math.Abs((short)this[TwCap.XferCount].Value);
+            if(!this.XferEnvironment.PendingXfersIndeterminate&&this.XferEnvironment.PendingXfers==0) {
+                var _count=(short)this[TwCap.XferCount].Value;
+                if(_count<0) {
+                    this.XferEnvironment.PendingXfersIndeterminate=true;
+                    this.XferEnvironment.PendingXfers=0;
+                } else {
+                    this.XferEnvironment.PendingXfersIndeterminate=false;
+                    this.XferEnvironment.PendingXfers=(ushort)_count;
+                }
             }
             this.State|=DataSourceState.Ready;
             for(var _rc=DataSourceServices.DsmInvoke(this.AppIdentity, TwMSG.XFerReady); _rc!=TwRC.Success; ) {
                 this.State&=~DataSourceState.Ready;
+                this.XferEnvironment.PendingXfersIndeterminate=false;
                 this.XferEnvironment.PendingXfers=0;
                 throw new DataSourceException(TwRC.Failure, TwCC.OperationError);
             }
