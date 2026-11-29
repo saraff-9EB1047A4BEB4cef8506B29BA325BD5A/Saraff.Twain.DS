@@ -635,15 +635,15 @@ namespace Saraff.Twain.DS {
         public int ImageLength;
 
         /// <summary>
-        /// Number of samples per pixel, 3 for RGB
-        /// </summary>
-        public short SamplesPerPixel;
-
-        /// <summary>
         /// Number of bits for each sample
         /// </summary>
         [MarshalAs(UnmanagedType.ByValArray, SizeConst=8)]
         public short[] BitsPerSample;
+
+        /// <summary>
+        /// Number of samples per pixel, 3 for RGB
+        /// </summary>
+        public short SamplesPerPixel;
 
         /// <summary>
         /// Number of bits for each padded pixel
@@ -1253,7 +1253,7 @@ namespace Saraff.Twain.DS {
         /// <summary>
         /// Used for Macintosh only.
         /// </summary>
-        public IntPtr VrefNum;
+        public short VrefNum;
     }
 
     /// <summary>
