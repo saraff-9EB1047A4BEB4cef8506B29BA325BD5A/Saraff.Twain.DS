@@ -448,6 +448,9 @@ namespace Saraff.Twain.DS {
                         DataSourceServices.Memory.Free(this._hIdentity);
                     }
                 } catch {
+                } finally {
+                    this._hIdentity=IntPtr.Zero;
+                    this._pIdentity=IntPtr.Zero;
                 }
             }
 
@@ -465,9 +468,13 @@ namespace Saraff.Twain.DS {
             public IntPtr IndentityPointer {
                 get {
                     if(this._pIdentity == IntPtr.Zero) {
-                        this._pIdentity = DataSourceServices.Memory.Lock(this.IdentityHandle);
-                        DataSourceServices.Memory.Unlock(this.IdentityHandle);
-                        Marshal.StructureToPtr(this.Identity, this._pIdentity, true);
+                        var _pIdentity=DataSourceServices.Memory.Lock(this.IdentityHandle);
+                        try {
+                            Marshal.StructureToPtr(this.Identity, _pIdentity, true);
+                        } finally {
+                            DataSourceServices.Memory.Unlock(this.IdentityHandle);
+                        }
+                        this._pIdentity=_pIdentity;
                     }
                     return this._pIdentity;
                 }

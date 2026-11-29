@@ -242,13 +242,33 @@ namespace Saraff.Twain.DS {
                         }
                         _stream.Seek(14,SeekOrigin.Begin);
                         var _dib=new byte[_stream.Length-14];
-                        _stream.Read(_dib, 0, _dib.Length);
+                        var _offset=0;
+                        while(_offset<_dib.Length) {
+                            var _read=_stream.Read(_dib, _offset, _dib.Length-_offset);
+                            if(_read<=0) {
+                                throw new EndOfStreamException("The native image transfer buffer is incomplete.");
+                            }
+                            _offset+=_read;
+                        }
 
                         var _hData=DataSourceServices.Memory.Alloc(_dib.Length);
-                        var _pData=DataSourceServices.Memory.Lock(_hData);
-                        DataSourceServices.Memory.Unlock(_hData);
-                        Marshal.Copy(_dib, 0, _pData, _dib.Length);
-                        Marshal.WriteIntPtr(data, _pData);
+                        if(_hData==IntPtr.Zero) {
+                            throw new DataSourceException(TwRC.Failure, TwCC.LowMemory);
+                        }
+
+                        try {
+                            var _pData=DataSourceServices.Memory.Lock(_hData);
+                            try {
+                                Marshal.Copy(_dib, 0, _pData, _dib.Length);
+                            } finally {
+                                DataSourceServices.Memory.Unlock(_hData);
+                            }
+                        } catch {
+                            DataSourceServices.Memory.Free(_hData);
+                            throw;
+                        }
+
+                        Marshal.WriteIntPtr(data, _hData);
                     }
                     this.State|=DataSourceState.Transferring;
                     return TwRC.XferDone;
@@ -302,10 +322,11 @@ namespace Saraff.Twain.DS {
                         true);
 
                     var _pImageData=IntPtr.Zero;
+                    var _unlock=false;
                     switch(_memXfer.Memory.Flags&(TwMF.Handle|TwMF.Pointer)) {
                         case TwMF.Handle:
                             _pImageData=DataSourceServices.Memory.Lock(_memXfer.Memory.TheMem);
-                            DataSourceServices.Memory.Unlock(_memXfer.Memory.TheMem);
+                            _unlock=true;
                             break;
                         case TwMF.Pointer:
                             _pImageData=_memXfer.Memory.TheMem;
@@ -313,7 +334,14 @@ namespace Saraff.Twain.DS {
                         default:
                             throw new DataSourceException(TwRC.Failure, TwCC.BadValue);
                     }
-                    Marshal.Copy(_image.ImageData, 0, _pImageData, _image.ImageData.Length);
+
+                    try {
+                        Marshal.Copy(_image.ImageData, 0, _pImageData, _image.ImageData.Length);
+                    } finally {
+                        if(_unlock) {
+                            DataSourceServices.Memory.Unlock(_memXfer.Memory.TheMem);
+                        }
+                    }
 
                     return _image.IsXferDone?TwRC.XferDone:TwRC.Success;
             }

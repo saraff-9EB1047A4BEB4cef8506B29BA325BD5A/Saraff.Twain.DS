@@ -116,7 +116,7 @@ namespace Saraff.Twain.DS.Tests {
         }
 
         [Fact]
-        public void NativeTransferReturnsXferDoneAndEntersTransferringState() {
+        public void NativeTransferReturnsGlobalMemoryHandleAndEntersTransferringState() {
             var _ds=TwainTest.CreateDataSource<TestImageDataSource>();
             var _appId=TwainTest.CreateAppIdentity(1);
             _ds.NativeXfer=() => new Bitmap(2, 3);
@@ -126,10 +126,20 @@ namespace Saraff.Twain.DS.Tests {
             try {
                 Assert.Equal(TwRC.XferDone, _ds.ProcessRequest(_appId, TwDG.Image, TwDAT.ImageNativeXfer, TwMSG.Get, _ptr));
 
-                var _dib=Marshal.ReadIntPtr(_ptr);
-                Assert.NotEqual(IntPtr.Zero, _dib);
-                Assert.Equal(40, Marshal.ReadInt32(_dib));
-                Assert.True((TwainTest.GetState(_ds)&DataSourceState.Transferring)!=0);
+                var _hDib=Marshal.ReadIntPtr(_ptr);
+                Assert.NotEqual(IntPtr.Zero, _hDib);
+
+                var _pDib=DataSourceServices.Memory.Lock(_hDib);
+                try {
+                    Assert.NotEqual(IntPtr.Zero, _pDib);
+                    Assert.Equal(40, Marshal.ReadInt32(_pDib));
+                    Assert.True((TwainTest.GetState(_ds)&DataSourceState.Transferring)!=0);
+                } finally {
+                    if(_pDib!=IntPtr.Zero) {
+                        DataSourceServices.Memory.Unlock(_hDib);
+                        DataSourceServices.Memory.Free(_hDib);
+                    }
+                }
             } finally {
                 Marshal.FreeHGlobal(_ptr);
             }
