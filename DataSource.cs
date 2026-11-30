@@ -191,16 +191,10 @@ namespace Saraff.Twain.DS {
             var _ui=Marshal.PtrToStructure(data, typeof(TwUserInterface)) as TwUserInterface;
             switch(msg) {
                 case TwMSG.EnableDS:
-                    if((this.State&DataSourceState.Enabled)!=0) {
-                        throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
-                    }
-                    this.State|=DataSourceState.Enabled;
-                    try {
-                        this.OnEnableDS(_ui.ShowUI, _ui.ModalUI, _ui.ParentHand);
-                    } catch(Exception) {
-                        this.State&=~DataSourceState.Enabled;
-                        throw;
-                    }
+                    this._EnableDS(_ui.ShowUI, _ui.ModalUI, _ui.ParentHand, false);
+                    return TwRC.Success;
+                case TwMSG.EnableDSUIOnly:
+                    this._EnableDS(true, _ui.ModalUI, _ui.ParentHand, true);
                     return TwRC.Success;
                 case TwMSG.DisableDS:
                     if((this.State&DataSourceState.Enabled)==0) {
@@ -208,9 +202,25 @@ namespace Saraff.Twain.DS {
                     }
                     this.OnDisableDS(_ui.ParentHand);
                     this.State&=~DataSourceState.Enabled;
+                    this.IsUIOnly=false;
                     return TwRC.Success;
             }
             throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+        }
+
+        private void _EnableDS(bool showUI, bool modalUI, IntPtr hwnd, bool uiOnly) {
+            if((this.State&DataSourceState.Enabled)!=0) {
+                throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
+            }
+            this.IsUIOnly=uiOnly;
+            this.State|=DataSourceState.Enabled;
+            try {
+                this.OnEnableDS(showUI, modalUI, hwnd);
+            } catch(Exception) {
+                this.State&=~DataSourceState.Enabled;
+                this.IsUIOnly=false;
+                throw;
+            }
         }
 
         /// <summary>
@@ -675,6 +685,18 @@ namespace Saraff.Twain.DS {
         /// Instance of TwIdentity.
         /// </value>
         public TwIdentity AppIdentity {
+            get;
+            private set;
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the Source was enabled with
+        /// DG_CONTROL / DAT_USERINTERFACE / MSG_ENABLEDSUIONLY.
+        /// </summary>
+        /// <value>
+        /// <c>true</c> when the Source must show its user interface without starting an acquisition.
+        /// </value>
+        protected bool IsUIOnly {
             get;
             private set;
         }

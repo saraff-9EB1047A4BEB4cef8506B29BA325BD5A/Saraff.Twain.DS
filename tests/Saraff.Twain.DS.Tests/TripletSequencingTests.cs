@@ -87,7 +87,7 @@ namespace Saraff.Twain.DS.Tests {
         }
 
         [Fact]
-        public void XferCountGetReturnsRangeAndGetCurrentDefaultReturnOne() {
+        public void XferCountGetReturnsRangeAndGetCurrentDefaultReturnMinusOne() {
             var _ds=TwainTest.CreateDataSource<TestAudioDataSource>();
             var _appId=TwainTest.CreateAppIdentity(1);
 
@@ -99,17 +99,17 @@ namespace Saraff.Twain.DS.Tests {
             Assert.Equal((short)-1, (short)(uint)TwainTest.GetField(_value, "MinValue"));
             Assert.Equal((short)short.MaxValue, (short)(uint)TwainTest.GetField(_value, "MaxValue"));
             Assert.Equal((short)1, (short)(uint)TwainTest.GetField(_value, "StepSize"));
-            Assert.Equal((short)1, (short)(uint)TwainTest.GetField(_value, "DefaultValue"));
-            Assert.Equal((short)1, (short)(uint)TwainTest.GetField(_value, "CurrentValue"));
+            Assert.Equal((short)-1, (short)(uint)TwainTest.GetField(_value, "DefaultValue"));
+            Assert.Equal((short)-1, (short)(uint)TwainTest.GetField(_value, "CurrentValue"));
 
             Assert.Equal(TwRC.Success, CapabilityAssert.Get(_ds, _appId, TwCap.XferCount, TwMSG.GetCurrent, out _conType, out _value));
             Assert.Equal(TwOn.One, _conType);
             Assert.Equal(TwType.Int16, (TwType)TwainTest.GetField(_value, "ItemType"));
-            Assert.Equal((short)1, (short)(uint)TwainTest.GetField(_value, "Item"));
+            Assert.Equal((short)-1, (short)(uint)TwainTest.GetField(_value, "Item"));
 
             Assert.Equal(TwRC.Success, CapabilityAssert.Get(_ds, _appId, TwCap.XferCount, TwMSG.GetDefault, out _conType, out _value));
             Assert.Equal(TwOn.One, _conType);
-            Assert.Equal((short)1, (short)(uint)TwainTest.GetField(_value, "Item"));
+            Assert.Equal((short)-1, (short)(uint)TwainTest.GetField(_value, "Item"));
         }
 
         [Fact]
@@ -158,6 +158,22 @@ namespace Saraff.Twain.DS.Tests {
         }
 
         [Fact]
+        public void ArrayCapabilityGetReturnsSupportedDatsAsUInt32() {
+            var _ds=TwainTest.CreateDataSource<TestAudioDataSource>();
+            var _appId=TwainTest.CreateAppIdentity(1);
+
+            TwOn _conType;
+            object _value;
+            Assert.Equal(TwRC.Success, CapabilityAssert.Get(_ds, _appId, TwCap.SupportedDats, TwMSG.Get, out _conType, out _value));
+            Assert.Equal(TwOn.Array, _conType);
+            Assert.Equal(TwType.UInt32, (TwType)TwainTest.GetProperty(_value, "ItemType"));
+
+            var _items=((object[])TwainTest.GetProperty(_value, "Items")).Select(Convert.ToUInt32).ToArray();
+            Assert.Contains((uint)TwDAT.UserInterface, _items);
+            Assert.Contains((uint)TwDAT.Capability, _items);
+        }
+
+        [Fact]
         public void ResetAllRestoresPowerOnValue() {
             var _ds=TwainTest.CreateDataSource<TestAudioDataSource>();
             var _appId=TwainTest.CreateAppIdentity(1);
@@ -166,7 +182,7 @@ namespace Saraff.Twain.DS.Tests {
             using(var _request=CapabilityRequest.Create(TwCap.XferCount)) {
                 Assert.Equal(TwRC.Success, _request.Send(_ds, _appId, TwMSG.ResetAll));
             }
-            Assert.Equal((short)1, (short)TwainTest.GetProperty(_ds[TwCap.XferCount], "Value"));
+            Assert.Equal((short)-1, (short)TwainTest.GetProperty(_ds[TwCap.XferCount], "Value"));
         }
 
         [Fact]

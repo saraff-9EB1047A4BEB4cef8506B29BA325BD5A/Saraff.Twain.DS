@@ -40,7 +40,7 @@ namespace Saraff.Twain.DS.Capabilities {
         private short[] _value=new short[2];
 
         public XferCountDataSourceCapability() {
-            this.Current=this.Default=1;
+            this.Current=this.Default=-1;
             this.DefaultIndexCore=0;
             this.CurrentIndexCore=1;
         }

@@ -373,10 +373,14 @@ namespace Saraff.Twain.DS {
             switch(msg) {
                 case TwMSG.Set:
                     DataSourceServices.Memory._SetEntryPoints(entry);
-                    this._dsmEntries.Add(appId.Id, _DsmEntry.Create(entry.DSM_Entry));
+                    this._RegisterDsmEntry(appId, entry.DSM_Entry);
                     return TwRC.Success;
             }
             throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+        }
+
+        private void _RegisterDsmEntry(TwIdentity appId, IntPtr dsmEntry) {
+            this._dsmEntries[appId.Id]=_DsmEntry.Create(dsmEntry);
         }
 
         private sealed class HandlerIdentity : IDisposable {

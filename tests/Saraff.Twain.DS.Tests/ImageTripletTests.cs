@@ -55,6 +55,48 @@ namespace Saraff.Twain.DS.Tests {
         }
 
         [Fact]
+        public void EnableDsUIOnlyEntersEnabledStateAndDisableReturnsToState4() {
+            var _ds=TwainTest.CreateDataSource<TestImageDataSource>();
+            var _appId=TwainTest.CreateAppIdentity(1);
+            var _ui=TwainTest.CreateUserInterface(true, false, IntPtr.Zero);
+            var _layout=TwainTest.AllocZeroed(Marshal.SizeOf(TwainTest.TwImageLayoutType));
+            try {
+                Assert.Equal(TwRC.Success, _ds.ProcessRequest(_appId, TwDG.Control, TwDAT.UserInterface, TwMSG.EnableDSUIOnly, _ui));
+                Assert.True((TwainTest.GetState(_ds)&DataSourceState.Enabled)!=0);
+
+                Assert.Equal(TwRC.Success, _ds.ProcessRequest(_appId, TwDG.Image, TwDAT.ImageLayout, TwMSG.Get, _layout));
+
+                var _ex=Assert.Throws<DataSourceException>(() => _ds.ProcessRequest(_appId, TwDG.Image, TwDAT.ImageLayout, TwMSG.Set, _layout));
+                Assert.Equal(TwCC.SeqError, _ex.ConditionCode);
+
+                _ex=Assert.Throws<DataSourceException>(() => _ds.ProcessRequest(_appId, TwDG.Image, TwDAT.ImageLayout, TwMSG.Reset, _layout));
+                Assert.Equal(TwCC.SeqError, _ex.ConditionCode);
+
+                Assert.Equal(TwRC.Success, _ds.ProcessRequest(_appId, TwDG.Control, TwDAT.UserInterface, TwMSG.DisableDS, _ui));
+                Assert.True((TwainTest.GetState(_ds)&DataSourceState.Enabled)==0);
+            } finally {
+                Marshal.FreeHGlobal(_ui);
+                Marshal.FreeHGlobal(_layout);
+            }
+        }
+
+        [Fact]
+        public void InvalidMessagesOnImageTransferDatsReturnBadProtocol() {
+            var _ds=TwainTest.CreateDataSource<TestImageDataSource>();
+            var _appId=TwainTest.CreateAppIdentity(1);
+            var _ptr=TwainTest.AllocZeroed(64);
+            try {
+                var _ex=Assert.Throws<DataSourceException>(() => _ds.ProcessRequest(_appId, TwDG.Image, TwDAT.ImageMemXfer, TwMSG.Set, _ptr));
+                Assert.Equal(TwCC.BadProtocol, _ex.ConditionCode);
+
+                _ex=Assert.Throws<DataSourceException>(() => _ds.ProcessRequest(_appId, TwDG.Image, TwDAT.ImageNativeXfer, TwMSG.Set, _ptr));
+                Assert.Equal(TwCC.BadProtocol, _ex.ConditionCode);
+            } finally {
+                Marshal.FreeHGlobal(_ptr);
+            }
+        }
+
+        [Fact]
         public void ImageLayoutSetAndResetAreRejectedWhileEnabled() {
             var _ds=TwainTest.CreateDataSource<TestImageDataSource>();
             var _appId=TwainTest.CreateAppIdentity(1);

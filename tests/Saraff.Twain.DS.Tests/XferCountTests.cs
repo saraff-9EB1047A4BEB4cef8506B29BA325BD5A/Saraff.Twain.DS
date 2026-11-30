@@ -69,10 +69,10 @@ namespace Saraff.Twain.DS.Tests {
         }
 
         [Fact]
-        public void Capability_DefaultIsOne() {
+        public void Capability_DefaultIsMinusOne() {
             var _cap=CreateXferCountCapability();
 
-            Assert.Equal((short)1, (short)_cap.Value);
+            Assert.Equal((short)-1, (short)_cap.Value);
         }
 
         [Fact]

@@ -30,7 +30,7 @@ namespace Saraff.Twain.DS.Tests {
         [Theory]
         [InlineData("DeviceOnlineDataSourceCapability", TwCap.DeviceOnline, TwType.Bool, TwOn.Enum, TwOn.One, TwOn.One, TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault)]
         [InlineData("SupportedCapsDataSourceCapability", TwCap.SupportedCaps, TwType.UInt16, TwOn.Array, TwOn.Array, TwOn.Array, TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault)]
-        [InlineData("SupportedDatsDataSourceCapability", TwCap.SupportedDats, TwType.UInt16, TwOn.Array, TwOn.Array, TwOn.Array, TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault)]
+        [InlineData("SupportedDatsDataSourceCapability", TwCap.SupportedDats, TwType.UInt32, TwOn.Array, TwOn.Array, TwOn.Array, TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault)]
         [InlineData("UIControllableDataSourceCapability", TwCap.UIControllable, TwType.Bool, TwOn.Enum, TwOn.One, TwOn.One, TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault)]
         [InlineData("XferCountDataSourceCapability", TwCap.XferCount, TwType.Int16, TwOn.Range, TwOn.One, TwOn.One, TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault|TwQC.Set|TwQC.Reset)]
         [InlineData("FeederEnabledDataSourceCapability", TwCap.FeederEnabled, TwType.Bool, TwOn.Enum, TwOn.One, TwOn.One, TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault|TwQC.Set|TwQC.Reset)]

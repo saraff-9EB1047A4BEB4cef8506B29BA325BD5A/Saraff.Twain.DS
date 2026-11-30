@@ -572,8 +572,11 @@ namespace Saraff.Twain.DS {
             }
 
             Type _type=value.GetType();
-            if(_type.IsEnum&&Enum.GetUnderlyingType(_type)==TwTypeHelper.TypeOf(type)) {
-                return Convert.ChangeType(value, Enum.GetUnderlyingType(_type));
+            if(_type.IsEnum) {
+                var _target=TwTypeHelper.TypeOf(type);
+                if(_target==typeof(byte)||_target==typeof(sbyte)||_target==typeof(short)||_target==typeof(ushort)||_target==typeof(int)||_target==typeof(uint)) {
+                    return Convert.ChangeType(value, _target);
+                }
             }
 
             return value;

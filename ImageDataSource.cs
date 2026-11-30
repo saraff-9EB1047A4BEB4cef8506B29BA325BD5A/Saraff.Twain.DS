@@ -89,26 +89,41 @@ namespace Saraff.Twain.DS {
                     case TwDAT.ImageLayout:
                         return this._ImageLayoutProcessRequest(msg, data);
                     case TwDAT.ImageInfo:
+                        if(msg!=TwMSG.Get) {
+                            throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+                        }
                         if((this.State&DataSourceState.Ready)!=0) {
                             return this._ImageInfoProcessRequest(msg, data);
                         }
                         throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
                     case TwDAT.ImageNativeXfer:
+                        if(msg!=TwMSG.Get) {
+                            throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+                        }
                         if((this.State&DataSourceState.Ready)!=0) {
                             return this._ImageNativeXferProcessRequest(msg, data);
                         }
                         throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
                     case TwDAT.ImageMemXfer:
+                        if(msg!=TwMSG.Get) {
+                            throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+                        }
                         if((this.State&DataSourceState.Ready)!=0) {
                             return this._ImageMemXferProcessRequest(msg, data, false);
                         }
                         throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
                     case TwDAT.ImageMemFileXfer:
+                        if(msg!=TwMSG.Get) {
+                            throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+                        }
                         if((this.State&DataSourceState.Ready)!=0) {
                             return this._ImageMemXferProcessRequest(msg, data, true);
                         }
                         throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
                     case TwDAT.ImageFileXfer:
+                        if(msg!=TwMSG.Get) {
+                            throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+                        }
                         if((this.State&DataSourceState.Ready)!=0) {
                             return this._ImageFileXferProcessRequest(msg);
                         }

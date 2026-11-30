@@ -38,7 +38,7 @@ using Saraff.Twain.DS.Extensions;
 namespace Saraff.Twain.DS.Capabilities {
 
     //CAP_SUPPORTEDDATS All MSG_GET* operations required
-    [DataSourceCapability(TwCap.SupportedDats, TwType.UInt16, SupportedOperations=TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault, Get=TwOn.Array, GetCurrent=TwOn.Array, GetDefault=TwOn.Array)]
+    [DataSourceCapability(TwCap.SupportedDats, TwType.UInt32, SupportedOperations=TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault, Get=TwOn.Array, GetCurrent=TwOn.Array, GetDefault=TwOn.Array)]
     internal sealed class SupportedDatsDataSourceCapability:ArrayDataSourceCapability<TwDAT> {
 
         #region ArrayDataSourceCapability
