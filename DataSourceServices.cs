@@ -302,6 +302,10 @@ namespace Saraff.Twain.DS {
                     return TwRC.Success;
                 case TwMSG.OpenDS:
                     if(this._handlers.Count < this.MaxConnectionCount) {
+                        if(this._handlers.ContainsKey(appId.Id)) {
+                            this._CloseHandler(appId.Id);
+                        }
+
                         var _cf = this._dsmServiceProvider.GetService(typeof(IoC.IContainerFactory)) as IoC.IContainerFactory;
                         var _provider = _cf.Create();
                         var _binder = _provider.GetService(typeof(IoC.IBinder)) as IoC.IBinder;
@@ -318,19 +322,49 @@ namespace Saraff.Twain.DS {
                     }
                     throw new DataSourceException(TwRC.Failure, TwCC.MaxConnections);
                 case TwMSG.CloseDS:
-                    try {
-                        this._handlers[appId.Id].Dispose();
-                        (this._containers[appId.Id] as IDisposable)?.Dispose();
-                    } finally {
-                        this._handlers.Remove(appId.Id);
-                        this._containers.Remove(appId.Id);
-                        if(this._dsmEntries.ContainsKey(appId.Id)) {
-                            this._dsmEntries.Remove(appId.Id);
-                        }
+                    var _key = this._FindHandlerKey(appId);
+                    if(_key.HasValue) {
+                        this._CloseHandler(_key.Value);
                     }
                     return TwRC.Success;
             }
             throw new DataSourceException(TwRC.Failure, TwCC.BadProtocol);
+        }
+
+        private uint? _FindHandlerKey(TwIdentity appId) {
+            if(this._handlers.ContainsKey(appId.Id)) {
+                return appId.Id;
+            }
+
+            if(!string.IsNullOrEmpty(appId.ProductName) || !string.IsNullOrEmpty(appId.Manufacturer)) {
+                var _matches = this._handlers.Where(_ =>
+                    string.Equals(_.Value.Application.Identity.ProductName, appId.ProductName, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(_.Value.Application.Identity.Manufacturer, appId.Manufacturer, StringComparison.OrdinalIgnoreCase)).ToList();
+                if(_matches.Count == 1) {
+                    return _matches[0].Key;
+                }
+            }
+
+            if(this._handlers.Count == 1) {
+                return this._handlers.Keys.First();
+            }
+
+            return null;
+        }
+
+        private void _CloseHandler(uint key) {
+            try {
+                if(this._handlers.ContainsKey(key)) {
+                    this._handlers[key].Dispose();
+                }
+                IServiceProvider _container;
+                if(this._containers.TryGetValue(key, out _container)) {
+                    (_container as IDisposable)?.Dispose();
+                }
+            } finally {
+                this._handlers.Remove(key);
+                this._containers.Remove(key);
+            }
         }
 
         /// <summary>

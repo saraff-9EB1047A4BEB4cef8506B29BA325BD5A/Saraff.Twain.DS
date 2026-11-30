@@ -75,15 +75,6 @@ namespace Saraff.Twain.DS.Capabilities {
             }
         }
 
-        protected override TwQC SupportedOperationsCore {
-            get {
-                if(((TwSX)this.DS[TwCap.IXferMech].Value)==TwSX.Native) {
-                    return TwQC.Get|TwQC.GetCurrent|TwQC.GetDefault;
-                }
-                return base.SupportedOperationsCore;
-            }
-        }
-
         #endregion
 
         #region EnumDataSourceCapability

@@ -158,6 +158,17 @@ namespace Saraff.Twain.DS.Tests {
         }
 
         [Fact]
+        public void CompressionSupportsResetWithNativeTransfer() {
+            var _ds=TwainTest.CreateDataSource<TestImageDataSource>();
+            var _appId=TwainTest.CreateAppIdentity(1);
+            _ds[TwCap.IXferMech].Value=TwSX.Native;
+
+            var _operations=CapabilityAssert.QuerySupport(_ds, _appId, TwCap.ICompression);
+            Assert.True((_operations&TwQC.Set)!=0);
+            Assert.True((_operations&TwQC.Reset)!=0);
+        }
+
+        [Fact]
         public void ArrayCapabilityGetReturnsSupportedDatsAsUInt32() {
             var _ds=TwainTest.CreateDataSource<TestAudioDataSource>();
             var _appId=TwainTest.CreateAppIdentity(1);
