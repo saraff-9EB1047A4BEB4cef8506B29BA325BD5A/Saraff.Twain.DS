@@ -1,4 +1,4 @@
-﻿/* Этот файл является частью библиотеки Saraff.Twain.DS
+/* Этот файл является частью библиотеки Saraff.Twain.DS
  * © SARAFF SOFTWARE (Кирножицкий Андрей), 2015.
  * Saraff.Twain.DS - свободная программа: вы можете перераспространять ее и/или
  * изменять ее на условиях Меньшей Стандартной общественной лицензии GNU в том виде,
@@ -66,8 +66,8 @@ using System.Runtime.InteropServices;
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion("1.3.3.0")]
-[assembly: AssemblyFileVersion("1.3.3.0")]
+[assembly: AssemblyFileVersion("1.3.4.0")]
 
-[assembly: AssemblyInformationalVersion("1.3.3")]
+[assembly: AssemblyInformationalVersion("1.3.4")]
 
 #endif

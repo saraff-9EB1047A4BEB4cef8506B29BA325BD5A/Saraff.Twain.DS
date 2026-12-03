@@ -301,11 +301,16 @@ namespace Saraff.Twain.DS {
                     Marshal.StructureToPtr(this._GetDSIdentity(), data, true);
                     return TwRC.Success;
                 case TwMSG.OpenDS:
+                    // A Source may be opened again by the same application after a connection
+                    // was not torn down cleanly (for example when the DSM ignored MSG_CLOSEDS
+                    // because the application supplied an empty DAT_IDENTITY).  Replace that
+                    // stale handler before applying the connection limit, otherwise the new
+                    // open is rejected with TWCC_MAXCONNECTIONS.
+                    var _stale = this._FindHandlerKey(appId);
+                    if(_stale.HasValue) {
+                        this._CloseHandler(_stale.Value);
+                    }
                     if(this._handlers.Count < this.MaxConnectionCount) {
-                        if(this._handlers.ContainsKey(appId.Id)) {
-                            this._CloseHandler(appId.Id);
-                        }
-
                         var _cf = this._dsmServiceProvider.GetService(typeof(IoC.IContainerFactory)) as IoC.IContainerFactory;
                         var _provider = _cf.Create();
                         var _binder = _provider.GetService(typeof(IoC.IBinder)) as IoC.IBinder;
